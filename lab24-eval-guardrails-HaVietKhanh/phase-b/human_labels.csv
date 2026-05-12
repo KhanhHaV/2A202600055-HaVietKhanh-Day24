@@ -1,0 +1,11 @@
+question_id,human_winner,confidence,notes
+1,B,high,Answer B explains all context clearly
+2,B,high,B has significantly richer detail
+3,B,high,B integrates advanced search context
+4,B,medium,B is longer but covers edge cases well
+5,B,high,B is accurate and complete
+6,A,medium,A is concise while B is a bit verbose
+7,A,high,A directly answers the prompt perfectly
+8,A,high,A has clean facts without unnecessary prose
+9,B,low,B has structure but content is equivalent
+10,tie,high,Both versions display equivalent quality

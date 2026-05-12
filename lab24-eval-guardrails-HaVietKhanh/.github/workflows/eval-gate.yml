@@ -1,0 +1,71 @@
+name: Evaluation Gate & Guardrails CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute RAGAS Evaluation Gate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "Running fast validation evaluation gate..."
+          python phase-a/run_ragas_eval.py
+
+      - name: Enforce Metric Thresholds
+        run: |
+          python -c "
+          import json, sys
+          try:
+              scores = json.load(open('phase-a/ragas_summary.json'))
+              print('Detected scores:', json.dumps(scores))
+              
+              # Định nghĩa các ngưỡng cam kết tối thiểu (Benchmark targets)
+              thresholds = {
+                  'faithfulness': 0.85,
+                  'answer_relevancy': 0.80,
+                  'context_precision': 0.70,
+                  'context_recall': 0.75
+              }
+              
+              failed = False
+              for metric, thresh in thresholds.items():
+                  val = scores.get(metric, 0.0)
+                  if val < thresh:
+                      print(f'::error::Metric {metric} failed threshold constraint! Score: {val} < Target: {thresh}')
+                      failed = True
+                  else:
+                      print(f'Metric {metric} passed constraint: {val} >= {thresh}')
+                      
+              if failed:
+                  sys.exit(1)
+              else:
+                  print('All RAGAS metrics successfully validated against target thresholds.')
+          except Exception as e:
+              print(f'::error::Failed to parse evaluation metrics: {str(e)}')
+              sys.exit(1)
+          "
+
+      - name: Verify Guardrails Stack Stability
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          echo "Executing end-to-end multi-layer guardrails stack verification..."
+          python phase-c/full_pipeline.py

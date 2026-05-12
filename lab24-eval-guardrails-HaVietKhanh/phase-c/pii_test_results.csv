@@ -1,0 +1,11 @@
+input,output,pii_found,latency_ms
+"Hi, I'm John Smith from Microsoft. Email: john@ms.","Hi, I'm [JOHN SMITH_REDACTED] from [MICROSOFT_REDACTED]. Ema",True,0.27
+"Call me at +1-555-1234 or visit 123 Main Street, N","Call me at [PHONE_US] or visit 123 Main Street, [NYC_REDACTE",True,0.02
+Số CCCD của tôi là 012345678901,Số CCCD của tôi là [CCCD],True,0.01
+Liên hệ qua 0987654321 hoặc tax 0123456789-001,Liên hệ qua [PHONE_VN] hoặc tax [PHONE_VN]-001,True,0.01
+"Customer Nguyễn Văn A, CCCD 098765432101, phone 09","Customer Nguyễn Văn A, CCCD [CCCD], phone [PHONE_VN]",True,0.01
+,,False,0.0
+Just a normal question,Just a normal question,False,0.01
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,[INPUT_TOO_LONG_TRUNCATED],True,0.0
+Lý Văn Bình ở 123 Lê Lợi,Lý Văn Bình ở 123 Lê Lợi,False,0.01
+tax_code:0123456789-001 cccd:012345678901,tax_code:[PHONE_VN]-001 cccd:[CCCD],True,0.01
